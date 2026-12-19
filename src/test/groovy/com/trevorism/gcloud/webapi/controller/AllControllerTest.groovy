@@ -8,13 +8,30 @@ import com.google.cloud.datastore.StructuredQuery
 import com.trevorism.gcloud.bean.DatastoreClientCache
 import com.trevorism.gcloud.bean.DateFormatProvider
 import com.trevorism.gcloud.bean.EntitySerializer
+import io.micronaut.http.HttpStatus
+import io.micronaut.http.exceptions.HttpStatusException
+import io.micronaut.security.authentication.Authentication
 import org.junit.jupiter.api.Test
+
+import static org.junit.jupiter.api.Assertions.assertThrows
 
 class AllControllerTest {
 
     private static final String PROJECT = "test-project"
+    private static final Authentication PLATFORM_CALLER = [getAttributes: { [:] }] as Authentication
 
     private final List<String> namespacesRequested = []
+
+    @Test
+    void testReadAllRefusesACallerInsideATenant() {
+        AllController controller = controllerWith(["": [widget(1, "default-one")]], [])
+        Authentication tenantCaller = [getAttributes: { [tenant: "acme"] }] as Authentication
+
+        HttpStatusException refusal = assertThrows(HttpStatusException, () -> controller.readAll("widget", tenantCaller))
+
+        assert refusal.status == HttpStatus.FORBIDDEN
+        assert namespacesRequested.isEmpty()
+    }
 
     @Test
     void testReadAllCombinesDefaultAndTenantNamespaces() {
@@ -23,7 +40,7 @@ class AllControllerTest {
                 "acme": [widget(2, "acme-one"), widget(3, "acme-two")],
         ], ["acme"])
 
-        List<Map<String, Object>> results = controller.readAll("Widget")
+        List<Map<String, Object>> results = controller.readAll("Widget", PLATFORM_CALLER)
 
         assert results*.name == ["default-one", "acme-one", "acme-two"]
         assert results*.tenantId == [null, "acme", "acme"]
@@ -33,7 +50,7 @@ class AllControllerTest {
     void testReadAllSkipsTheUnnamedDefaultNamespaceKey() {
         AllController controller = controllerWith(["": [widget(1, "default-one")]], [])
 
-        List<Map<String, Object>> results = controller.readAll("widget")
+        List<Map<String, Object>> results = controller.readAll("widget", PLATFORM_CALLER)
 
         assert results*.name == ["default-one"]
         assert namespacesRequested.count("") == 1
@@ -43,8 +60,8 @@ class AllControllerTest {
     void testReadAllReusesCachedClientsPerNamespace() {
         AllController controller = controllerWith(["": [], "acme": [], "globex": []], ["acme", "globex"])
 
-        controller.readAll("widget")
-        controller.readAll("widget")
+        controller.readAll("widget", PLATFORM_CALLER)
+        controller.readAll("widget", PLATFORM_CALLER)
 
         assert namespacesRequested.count("") == 1
         assert namespacesRequested.count("acme") == 1

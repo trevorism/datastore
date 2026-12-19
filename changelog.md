@@ -1,3 +1,7 @@
+# 3.3.1
+
+Limit reading a kind across every namespace (`GET /all/{kind}`) to callers outside any tenant. A tenant app's token is refused with 403, whatever audience it carries.
+
 # 3.3.0
 
 Refuse the credential kinds (`user`, `app`, `handoffcode`, `forgotpasswordlink`) to every caller except admin, system apps and internal tokens. Other kinds keep their existing checks.
