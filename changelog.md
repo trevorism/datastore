@@ -1,3 +1,7 @@
+# 3.4.0
+
+Accept writes to `user` and `app`, and any request for `handoffcode`, only from the auth service's own token. Admin, system apps and internal tokens keep reading `user` and `app` and keep managing `forgotpasswordlink`. A route counts as a read only when its `@Secure` permission is exactly `R`.
+
 # 3.3.1
 
 Limit reading a kind across every namespace (`GET /all/{kind}`) to callers outside any tenant. A tenant app's token is refused with 403, whatever audience it carries.
