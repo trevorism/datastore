@@ -4,12 +4,16 @@ import com.trevorism.secure.Permissions
 import com.trevorism.secure.Roles
 import io.micronaut.core.annotation.AnnotationMetadata
 import io.micronaut.http.HttpRequest
+import io.micronaut.http.HttpStatus
+import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.security.authentication.Authentication
 import io.micronaut.security.rules.SecurityRuleResult
 import io.micronaut.web.router.RouteAttributes
 import io.micronaut.web.router.UriRouteMatch
 import org.junit.jupiter.api.Test
 import reactor.core.publisher.Mono
+
+import static org.junit.jupiter.api.Assertions.assertThrows
 
 class CredentialKindRuleTest {
 
@@ -108,6 +112,31 @@ class CredentialKindRuleTest {
     @Test
     void testRuleRunsBeforeTheSharedSecurityRule() {
         assert new CredentialKindRule().order < -1000
+    }
+
+    @Test
+    void testOnlyAuthSeesUserAndAppSecrets() {
+        [["user", "password"], ["user", "salt"], ["app", "clientsecret"], ["app", "salt"], ["User", "Password"], ["APP", "clientSecret"]].each { String kind, String property ->
+            assert CredentialKindRule.withholds(kind, property, "app")
+            assert CredentialKindRule.withholds(kind, property, null)
+            assert !CredentialKindRule.withholds(kind, property, CredentialKindRule.AUTH_SERVICE_TYPE)
+        }
+    }
+
+    @Test
+    void testOtherPropertiesAndKindsAreNotWithheld() {
+        [["user", "username"], ["user", "clientsecret"], ["app", "password"], ["forgotpasswordlink", "salt"], ["widget", "password"], ["user", null], [null, null]].each { String kind, String property ->
+            assert !CredentialKindRule.withholds(kind, property, "app")
+        }
+    }
+
+    @Test
+    void testNoCallerQueriesBySecrets() {
+        HttpStatusException refusal = assertThrows(HttpStatusException, () -> CredentialKindRule.requireQueryable("User", "SALT"))
+
+        assert refusal.status == HttpStatus.FORBIDDEN
+        CredentialKindRule.requireQueryable("user", "username")
+        CredentialKindRule.requireQueryable("widget", "password")
     }
 
     private static UriRouteMatch routeFor(String kind, String permissions) {

@@ -12,6 +12,8 @@ import com.trevorism.gcloud.bean.EntitySerializer
 import com.trevorism.gcloud.webapi.model.filtering.ComplexFilter
 import com.trevorism.gcloud.webapi.model.filtering.FilterConstants
 import com.trevorism.gcloud.webapi.model.filtering.SimpleFilter
+import io.micronaut.http.HttpStatus
+import io.micronaut.http.exceptions.HttpStatusException
 import org.junit.jupiter.api.Test
 
 import java.text.DateFormat
@@ -19,6 +21,8 @@ import java.text.SimpleDateFormat
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+
+import static org.junit.jupiter.api.Assertions.assertThrows
 
 
 class DatastoreFilterServiceTest {
@@ -40,6 +44,18 @@ class DatastoreFilterServiceTest {
                 new SimpleFilter(type: FilterConstants.TYPE_DATE, field: "date", operator: "<", value: dateString)]), "CommentModel")
 
         assert results.size() == 2
+    }
+
+    @Test
+    void testCredentialKindsCannotBeFilteredBySecrets() {
+        DatastoreFilterService service = new DatastoreFilterService()
+        ComplexFilter bySecret = new ComplexFilter(type: FilterConstants.AND, simpleFilters: [
+                new SimpleFilter(field: "username", operator: FilterConstants.OPERATOR_EQUAL, value: "someone"),
+                new SimpleFilter(field: "Password", operator: FilterConstants.OPERATOR_GREATER_THAN, value: "a")])
+
+        HttpStatusException refusal = assertThrows(HttpStatusException, () -> service.filter(bySecret, "user"))
+
+        assert refusal.status == HttpStatus.FORBIDDEN
     }
 
     @Test

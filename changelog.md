@@ -1,3 +1,7 @@
+# 3.5.0
+
+Leave the password hash and salt out of `user` records, and the client-secret hash and salt out of `app` records, for every caller except the auth service's own token. Admin, system apps and internal tokens keep reading the rest of each record. Refuse any filter or sort on those properties with 403, whoever asks.
+
 # 3.4.0
 
 Accept writes to `user` and `app`, and any request for `handoffcode`, only from the auth service's own token. Admin, system apps and internal tokens keep reading `user` and `app` and keep managing `forgotpasswordlink`. A route counts as a read only when its `@Secure` permission is exactly `R`.

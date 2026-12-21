@@ -7,6 +7,7 @@ import com.google.cloud.datastore.EntityQuery
 import com.google.cloud.datastore.StructuredQuery
 import com.google.cloud.datastore.StructuredQuery.Filter
 import com.google.cloud.datastore.StructuredQuery.PropertyFilter
+import com.trevorism.gcloud.bean.CredentialKindRule
 import com.trevorism.gcloud.bean.DatastoreProvider
 import com.trevorism.gcloud.bean.DateFormatProvider
 import com.trevorism.gcloud.bean.EntitySerializer
@@ -69,6 +70,7 @@ class DatastoreFilterService implements FilterService{
     }
 
     Filter createSimpleFilter(SimpleFilter filter, String kind) {
+        CredentialKindRule.requireQueryable(kind, filter.field)
         def value = filter.value
         if(filter.field.toLowerCase() == "id"){
             filter.field = "__key__"
