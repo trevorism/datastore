@@ -2,6 +2,7 @@ package com.trevorism.gcloud.webapi.service
 
 import com.google.cloud.datastore.EntityQuery
 import com.google.cloud.datastore.StructuredQuery.OrderBy
+import com.trevorism.gcloud.bean.CredentialKindRule
 import com.trevorism.gcloud.bean.DatastoreProvider
 import com.trevorism.gcloud.bean.EntitySerializer
 import com.trevorism.gcloud.webapi.model.sorting.ComplexSort
@@ -21,6 +22,7 @@ class DatastoreSortService implements SortService {
 
         def list = []
         request.sorts.each {
+            CredentialKindRule.requireQueryable(kind, it.field)
             if (it.descending) {
                 list << OrderBy.desc(it.field.toLowerCase())
             } else {

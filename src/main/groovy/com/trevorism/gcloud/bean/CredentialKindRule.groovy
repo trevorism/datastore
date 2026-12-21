@@ -4,6 +4,8 @@ import com.trevorism.secure.Permissions
 import com.trevorism.secure.Roles
 import com.trevorism.secure.Secure
 import io.micronaut.http.HttpRequest
+import io.micronaut.http.HttpStatus
+import io.micronaut.http.exceptions.HttpStatusException
 import io.micronaut.security.authentication.Authentication
 import io.micronaut.security.rules.SecurityRule
 import io.micronaut.security.rules.SecurityRuleResult
@@ -24,6 +26,7 @@ class CredentialKindRule implements SecurityRule<HttpRequest<?>> {
     static final Set<String> AUTH_WRITTEN_KINDS = ["user", "app"] as Set
     static final Set<String> PLATFORM_ROLES = [Roles.ADMIN, Roles.SYSTEM, Roles.INTERNAL] as Set
     static final String AUTH_SERVICE_TYPE = "auth"
+    static final Map<String, Set<String>> SECRET_PROPERTIES = [user: ["password", "salt"] as Set, app: ["clientsecret", "salt"] as Set]
 
     @Override
     int getOrder() {
@@ -56,5 +59,19 @@ class CredentialKindRule implements SecurityRule<HttpRequest<?>> {
 
     static boolean isReadOnly(UriRouteMatch route) {
         return route?.annotationMetadata?.stringValue(Secure, "permissions")?.orElse(null) == Permissions.READ
+    }
+
+    static boolean withholds(String kind, String property, String type) {
+        return type != AUTH_SERVICE_TYPE && isSecret(kind, property)
+    }
+
+    static void requireQueryable(String kind, String property) {
+        if (isSecret(kind, property)) {
+            throw new HttpStatusException(HttpStatus.FORBIDDEN, "${kind} cannot be filtered or sorted by ${property}")
+        }
+    }
+
+    private static boolean isSecret(String kind, String property) {
+        return SECRET_PROPERTIES[kind?.toLowerCase()]?.contains(property?.toLowerCase()) ?: false
     }
 }

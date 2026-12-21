@@ -1,6 +1,7 @@
 package com.trevorism.gcloud.dao
 
 import com.trevorism.gcloud.bean.DateFormatProvider
+import com.trevorism.gcloud.bean.EntitySerializer
 import com.trevorism.gcloud.webapi.service.CrudDatastoreRepository
 import com.trevorism.gcloud.webapi.service.TestDatastoreProvider
 import io.micronaut.test.extensions.junit5.annotation.MicronautTest
@@ -26,6 +27,7 @@ class EmptyDatabaseCrudDatastoreDAOTest {
     void before(){
         dao.datastoreProvider = new TestDatastoreProvider()
         dao.dateFormatProvider = { -> dateFormat } as DateFormatProvider
+        dao.entitySerializer = new EntitySerializer(dateFormatProvider: new DateFormatProvider())
     }
 
     @Test
