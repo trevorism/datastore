@@ -1,3 +1,8 @@
+# 3.6.0
+
+Verify access tokens with the shared `TokenVerifier` (micronaut-security-utils 3.4.1): RS256 tokens signed by a key in
+auth's published key set are accepted alongside legacy HS512 tokens, which still need `signingKey`.
+
 # 3.5.0
 
 Leave the password hash and salt out of `user` records, and the client-secret hash and salt out of `app` records, for every caller except the auth service's own token. Admin, system apps and internal tokens keep reading the rest of each record. Refuse any filter or sort on those properties with 403, whoever asks.
