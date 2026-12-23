@@ -1,6 +1,6 @@
 runtime: java25
 service: datastore
-entrypoint: java -jar datastore-all.jar
+entrypoint: java -XX:+PrintCommandLineFlags -XshowSettings:system -jar datastore-all.jar
 
 automatic_scaling:
   min_instances: 1
