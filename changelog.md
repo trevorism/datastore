@@ -1,3 +1,10 @@
+# 3.8.0
+
+Keep the instance inside its 384 MiB memory limit, which it exceeded 14 times in 30 days, each time failing in-flight
+requests and forcing a cold start of the hub every service calls. The heap was already capped at about 125 MiB, so the
+growth was outside it: direct buffers are now capped at 48 MiB and the JIT compiles with C1 only, keeping compiled code
+small and startup shorter. The JVM logs its effective flags at startup.
+
 # 3.7.0
 
 Trust only auth's published key set for access tokens (micronaut-security-utils 4.0.0): tokens signed with the former
