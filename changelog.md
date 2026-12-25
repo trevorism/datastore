@@ -1,3 +1,10 @@
+# 3.9.1
+
+Type-check the Datastore client setup, `DatastoreRepository` and `EntityList` at compile time, so a
+google-cloud-datastore upgrade that removes or renames a method there fails the build instead of failing at runtime.
+The query services stay dynamic because Groovy's type checker cannot follow the SDK's self-typed query builders. No
+runtime change.
+
 # 3.9.0
 
 Upgrade to Micronaut platform 5.2.11 and run controllers on virtual threads (`thread-selection: AUTO`), so a slow

@@ -2,11 +2,13 @@ package com.trevorism.gcloud.bean
 
 import com.google.cloud.datastore.Datastore
 import com.google.cloud.datastore.DatastoreOptions
+import groovy.transform.TypeChecked
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 
 import java.util.concurrent.ConcurrentHashMap
 
+@TypeChecked
 @Singleton
 class DatastoreClientCache {
 

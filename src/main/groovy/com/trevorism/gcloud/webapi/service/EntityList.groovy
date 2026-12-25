@@ -3,7 +3,9 @@ package com.trevorism.gcloud.webapi.service
 import com.google.cloud.datastore.Entity
 import com.google.cloud.datastore.QueryResults
 import com.trevorism.gcloud.bean.EntitySerializer
+import groovy.transform.TypeChecked
 
+@TypeChecked
 class EntityList {
 
     private final QueryResults<Entity> results
