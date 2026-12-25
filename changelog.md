@@ -3,7 +3,7 @@
 Upgrade to Micronaut platform 5.2.11 and run controllers on virtual threads (`thread-selection: AUTO`), so a slow
 downstream call no longer holds up other requests on the instance. Use micronaut-security-utils 4.1.0: a request whose
 token arrives while a new instance is still loading the published key set waits for it instead of being rejected with
-401. Start from a JDK AOT cache trained at deploy time, which shortens startup and lowers the instance's memory use.
+401.
 
 # 3.8.0
 
