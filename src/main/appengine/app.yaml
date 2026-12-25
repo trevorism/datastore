@@ -1,6 +1,6 @@
 runtime: java25
 service: datastore
-entrypoint: java -XX:MaxDirectMemorySize=48m -XX:ReservedCodeCacheSize=64m -XX:TieredStopAtLevel=1 -Xss512k -XX:+PrintCommandLineFlags -jar datastore-all.jar
+entrypoint: java -XX:MaxDirectMemorySize=48m -XX:ReservedCodeCacheSize=64m -XX:TieredStopAtLevel=1 -Xss512k -XX:+PrintCommandLineFlags -XX:AOTCache=app.aot -jar datastore-all.jar
 
 automatic_scaling:
   min_instances: 1
