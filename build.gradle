@@ -50,14 +50,14 @@ dependencies {
     runtimeOnly("org.yaml:snakeyaml")
 
     implementation("jakarta.annotation:jakarta.annotation-api")
-    implementation 'io.projectreactor:reactor-core:3.8.10'
+    implementation 'io.projectreactor:reactor-core:3.8.7'
 
     implementation("io.swagger.core.v3:swagger-annotations")
     compileOnly("io.micronaut.openapi:micronaut-openapi"){
         exclude module:"slf4j-nop"
     }
 
-    implementation 'ch.qos.logback:logback-classic:1.6.10'
+    runtimeOnly("ch.qos.logback:logback-classic")
     implementation 'com.trevorism:micronaut-security-utils:4.1.0'
     implementation 'com.google.code.gson:gson:2.15.0'
     implementation 'com.google.cloud:google-cloud-datastore:3.14.0'
@@ -66,7 +66,7 @@ dependencies {
     testImplementation 'com.trevorism:test-result-events:0.3.0'
 
     acceptanceImplementation 'io.cucumber:cucumber-groovy:6.10.4'
-    acceptanceImplementation 'com.trevorism:secure-http-utils:3.3.0'
+    acceptanceImplementation 'com.trevorism:secure-http-utils:3.4.0'
     acceptanceImplementation 'com.google.code.gson:gson:2.15.0'
     acceptanceImplementation 'ch.qos.logback:logback-classic:1.6.10'
 }
